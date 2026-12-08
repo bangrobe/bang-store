@@ -256,7 +256,8 @@ export default function POSPage() {
           });
       }
 
-      // 4) Also log inventory changes
+      // 4) Log inventory changes (stock đã tự trừ qua DB trigger fn_order_line_stock
+      //    khi INSERT order_lines — không cần UPDATE products.stock_qty ở đây nữa)
       for (const item of cart) {
         await supabase
           .from("inventory_log")
@@ -265,7 +266,7 @@ export default function POSPage() {
             change_qty: -item.qty,
             reason: "sale",
             reference_id: orderData.id,
-            note: `Bán hàng #ORD-...`,
+            note: `Bán hàng #ORD-${orderData.id}`,
           });
       }
 
