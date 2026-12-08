@@ -333,54 +333,104 @@ export default function POSPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
 
-          {/* Product Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
-            {filtered.map((product) => (
-              <div
-                key={product.id}
-                className="bg-white rounded-xl border border-slate-100 p-3 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => handleAddToCart(product)}
-              >
-                <div className="flex items-start justify-between mb-2">
-                  {(() => {
-                    const imgUrl = getProductImageUrl(product.images);
-                    if (imgUrl) {
-                      return (
-                        <img
-                          src={imgUrl}
-                          alt={product.name}
-                          className="w-12 h-12 rounded-lg object-cover border border-slate-100"
-                        />
-                      );
-                    }
+          {/* Product Table */}
+          <Card className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-100">
+                    <th className="whitespace-nowrap text-left px-4 py-3 font-medium text-slate-500">Ảnh</th>
+                    <th className="whitespace-nowrap text-left px-4 py-3 font-medium text-slate-500">Tên sản phẩm</th>
+                    <th className="whitespace-nowrap text-left px-4 py-3 font-medium text-slate-500">Danh mục</th>
+                    <th className="whitespace-nowrap text-right px-4 py-3 font-medium text-slate-500">Giá bán</th>
+                    <th className="whitespace-nowrap text-right px-4 py-3 font-medium text-slate-500">Tồn kho</th>
+                    <th className="whitespace-nowrap text-center px-4 py-3 font-medium text-slate-500">Chọn</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((product) => {
+                    const inCartQty =
+                      cart.find((i) => i.product.id === product.id)?.qty ?? 0;
+                    const outOfStock = product.stock_qty <= 0;
                     return (
-                      <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 text-lg">
-                        {getCategoryIcon(product.category)}
-                      </div>
+                      <tr
+                        key={product.id}
+                        onClick={() => !outOfStock && handleAddToCart(product)}
+                        className={`border-b border-slate-50 transition-colors ${
+                          outOfStock
+                            ? "cursor-not-allowed bg-slate-50/60"
+                            : "cursor-pointer hover:bg-slate-50"
+                        } ${inCartQty > 0 ? "bg-indigo-50" : ""}`}
+                      >
+                        <td className="px-4 py-2">
+                          {(() => {
+                            const imgUrl = getProductImageUrl(product.images);
+                            if (imgUrl) {
+                              return (
+                                <img
+                                  src={imgUrl}
+                                  alt={product.name}
+                                  className="w-10 h-10 rounded-lg object-cover border border-slate-100"
+                                />
+                              );
+                            }
+                            return (
+                              <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 text-lg">
+                                {getCategoryIcon(product.category)}
+                              </div>
+                            );
+                          })()}
+                        </td>
+                        <td className="px-4 py-2 pr-6">
+                          <p className="font-medium text-slate-900">{product.name}</p>
+                          <p className="text-xs text-slate-400">{product.sku}</p>
+                        </td>
+                        <td className="px-4 py-2 text-slate-600 whitespace-nowrap">
+                          {product.category}
+                        </td>
+                        <td className="px-4 py-2 text-right tabular-nums font-semibold text-indigo-600 whitespace-nowrap">
+                          {formatVND(Number(product.price_out))}
+                        </td>
+                        <td className="px-4 py-2 text-right whitespace-nowrap">
+                          <Badge
+                            variant={
+                              outOfStock
+                                ? "critical"
+                                : product.stock_qty < product.min_stock
+                                ? "critical"
+                                : product.stock_qty < product.min_stock * 2
+                                ? "warning"
+                                : "success"
+                            }
+                          >
+                            {product.stock_qty}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-2 text-center whitespace-nowrap">
+                          {outOfStock ? (
+                            <span className="text-slate-300">—</span>
+                          ) : inCartQty > 0 ? (
+                            <Badge variant="accent">×{inCartQty}</Badge>
+                          ) : (
+                            <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 text-indigo-600 font-medium">
+                              +
+                            </span>
+                          )}
+                        </td>
+                      </tr>
                     );
-                  })()}
-                  <Badge
-                    variant={
-                      product.stock_qty < product.min_stock
-                        ? "critical"
-                        : product.stock_qty < product.min_stock * 2
-                        ? "warning"
-                        : "success"
-                    }
-                  >
-                    {product.stock_qty}
-                  </Badge>
-                </div>
-                <h3 className="text-sm font-medium text-slate-900 line-clamp-2">
-                  {product.name}
-                </h3>
-                <p className="text-xs text-slate-400 mt-1">{product.sku}</p>
-                <p className="text-sm font-bold text-indigo-600 mt-2 tabular-nums">
-                  {formatVND(Number(product.price_out))}
-                </p>
-              </div>
-            ))}
-          </div>
+                  })}
+                  {filtered.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-12 text-center text-slate-400">
+                        Không tìm thấy sản phẩm nào phù hợp.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Card>
         </div>
 
         {/* Right Column - Cart */}
